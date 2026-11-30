@@ -68,12 +68,7 @@ class AWSHttpClientImpl extends AWSHttpClient {
     if (completer.isCanceled) return;
     final ioRequest = (await _inner!.openUrl(request.method.value, request.uri))
       ..followRedirects = request.followRedirects
-      ..maxRedirects = request.maxRedirects
-      // TODO(dnys1-HuiSF): follow up on the cause issue
-      //  https://github.com/flutter/flutter/issues/41573
-      //  disable this option for now to ensure stability of Storage integration
-      //  test suite.
-      ..persistentConnection = false;
+      ..maxRedirects = request.maxRedirects;
     if (request.hasContentLength) {
       ioRequest.contentLength = request.contentLength as int;
     } else {
@@ -123,6 +118,10 @@ class AWSHttpClientImpl extends AWSHttpClient {
     );
     onCancel = () {
       onCancel = null;
+      // The body controller is sync: a body read in full closes it, which
+      // also ends its subscription and lands here. The connection then goes
+      // back to the pool instead of being destroyed.
+      if (bodyController.isClosed) return;
       logger.verbose('Detaching socket');
       if (!bodyController.isClosed) {
         bodyController
