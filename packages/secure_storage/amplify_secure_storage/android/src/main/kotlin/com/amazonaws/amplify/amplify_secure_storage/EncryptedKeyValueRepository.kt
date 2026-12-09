@@ -47,6 +47,11 @@ open class EncryptedKeyValueRepository(
 
     override fun get(dataKey: String): String? = sharedPreferences.getString(dataKey, null)
 
+    /** Opens the preferences now instead of on the first read or write. */
+    fun open() {
+        sharedPreferences
+    }
+
     override fun remove(dataKey: String) {
         with(editor) {
             remove(dataKey)
@@ -72,7 +77,12 @@ open class EncryptedKeyValueRepository(
      */
     @VisibleForTesting
     val initializationFlagFile: File by lazy {
-        File(context.noBackupFilesDir, "amplify_EncryptedSharedPreferences_$sharedPreferencesName")
+        File(context.noBackupFilesDir, "$INITIALIZATION_FLAG_PREFIX$sharedPreferencesName")
+    }
+
+    companion object {
+        /** Followed by the repository's name, the name of its [initializationFlagFile]. */
+        const val INITIALIZATION_FLAG_PREFIX = "amplify_EncryptedSharedPreferences_"
     }
 
 }
