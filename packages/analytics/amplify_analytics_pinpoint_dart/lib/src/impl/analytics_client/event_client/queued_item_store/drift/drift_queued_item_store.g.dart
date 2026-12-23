@@ -308,16 +308,25 @@ class $$DriftQueuedItemsTableTableManager
               $$DriftQueuedItemsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$DriftQueuedItemsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> value = const Value.absent(),
-              }) => DriftQueuedItemsCompanion(id: id, value: value),
-          createCompanionCallback:
-              ({Value<int> id = const Value.absent(), required String value}) =>
-                  DriftQueuedItemsCompanion.insert(id: id, value: value),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> value = const Value.absent(),
+          }) => DriftQueuedItemsCompanion(id: id, value: value),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String value,
+          }) => DriftQueuedItemsCompanion.insert(id: id, value: value),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DriftQueuedItemsTable, DriftQueuedItem>(table),
+                  BaseReferences<
+                    _$DriftQueuedItemStore,
+                    $DriftQueuedItemsTable,
+                    DriftQueuedItem
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

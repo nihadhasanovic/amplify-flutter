@@ -1,3 +1,12 @@
+## 2.7.4
+
+### Fixes
+- fix(authenticator): Drop a trunk prefix before a Colombian mobile number ([#7653](https://github.com/aws-amplify/amplify-flutter/pull/7653))
+
+## 2.7.3
+
+- Minor bug fixes and improvements
+
 ## 2.7.2
 
 ### Fixes

@@ -32,12 +32,10 @@ class WebSocketBloc with AWSDebuggable, AmplifyLoggerMixin {
     required AmplifyAuthProviderRepository authProviderRepo,
     required WebSocketService wsService,
     required GraphQLSubscriptionOptions subscriptionOptions,
-    required ConnectivityPlatform connectivity,
-    required ProcessLifeCycle processLifeCycle,
+    required this._connectivity,
+    required this._processLifeCycle,
     AWSHttpClient? pollClientOverride,
-  }) : _connectivity = connectivity,
-       _processLifeCycle = processLifeCycle,
-       _pollClient = pollClientOverride ?? AWSHttpClient() {
+  }) : _pollClient = pollClientOverride ?? AWSHttpClient() {
     final subBlocs = <String, SubscriptionBloc<Object?>>{};
 
     _currentState = DisconnectedState(
@@ -247,7 +245,10 @@ class WebSocketBloc with AWSDebuggable, AmplifyLoggerMixin {
     logger.verbose('Closing subscription ${event.subscriptionId}...');
     yield* _sendEventToSubBloc(event);
 
-    _currentState.subscriptionBlocs.remove(event.subscriptionId);
+    final completed = _currentState.subscriptionBlocs.remove(
+      event.subscriptionId,
+    );
+    if (completed == null) return;
 
     if (_currentState.subscriptionBlocs.isEmpty) {
       add(const ShutdownEvent());
@@ -621,8 +622,7 @@ class WebSocketBloc with AWSDebuggable, AmplifyLoggerMixin {
     if (body != 'healthy') {
       throw NetworkException(
         'Subscription connection broken. AppSync status check returned "$body"',
-        recoverySuggestion:
-            'Unable to reach the configured AppSync URL. Check internet connection or the configured AppSync URL',
+        recoverySuggestion: 'Unable to reach the configured AppSync URL. Check internet connection or the configured AppSync URL',
       );
     }
   }
@@ -633,6 +633,7 @@ class WebSocketBloc with AWSDebuggable, AmplifyLoggerMixin {
       _emit(_currentState.disconnect());
     }
     _activeConnection = null;
+    // ignore: unawaited_futures
     _currentState.service.close();
 
     await Future.wait<void>([

@@ -1,3 +1,12 @@
+## 0.7.17
+
+### Fixes
+- fix(aws_common): Surface errors after downgrading to HTTP/1.1 ([#7552](https://github.com/aws-amplify/amplify-flutter/pull/7552))
+
+## 0.7.16
+
+- Minor bug fixes and improvements
+
 ## 0.7.15
 
 - Minor bug fixes and improvements

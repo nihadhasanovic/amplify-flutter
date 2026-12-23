@@ -95,7 +95,9 @@ Future<void> logMetric() async {
     'amplify_native_legacy_wrapper',
     'kinesis',
     'connect_client',
+    'event_enrichment',
     'pub_server',
+    'amplify_face_liveness',
   ];
 
   final category = categories.firstWhereOrNull(workingDirectory.contains);

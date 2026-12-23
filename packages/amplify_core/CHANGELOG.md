@@ -1,3 +1,13 @@
+## 2.17.0
+
+### Fixes
+- fix(core): Support Connect-only notifications shape in AmplifyOutputs ([#7228](https://github.com/aws-amplify/amplify-flutter/pull/7228))
+
+## 2.16.0
+
+### Features
+- feat(auth): Pass clientMetadata on token refresh ([#7446](https://github.com/aws-amplify/amplify-flutter/pull/7446))
+
 ## 2.15.1
 
 - Minor bug fixes and improvements
