@@ -26,59 +26,32 @@ SmithyOperation<T> _mockIfProvided<T>(FutureOr<T> Function()? fn) {
 class MockCognitoIdentityProviderClient
     implements CognitoIdentityProviderClient {
   MockCognitoIdentityProviderClient({
-    Future<AssociateSoftwareTokenResponse> Function()? associateSoftwareToken,
-    Future<ChangePasswordResponse> Function()? changePassword,
-    Future<ConfirmDeviceResponse> Function()? confirmDevice,
-    Future<ConfirmForgotPasswordResponse> Function()? confirmForgotPassword,
-    Future<ConfirmSignUpResponse> Function()? confirmSignUp,
-    Future<void> Function()? deleteUser,
-    Future<void> Function()? forgetDevice,
-    Future<ForgotPasswordResponse> Function()? forgotPassword,
-    Future<GetDeviceResponse> Function()? getDevice,
-    Future<GetUserResponse> Function()? getUser,
-    Future<GetUserAttributeVerificationCodeResponse> Function()?
-    getUserAttributeVerificationCode,
-    Future<GlobalSignOutResponse> Function()? globalSignOut,
-    Future<InitiateAuthResponse> Function(InitiateAuthRequest)? initiateAuth,
-    Future<ListDevicesResponse> Function()? listDevices,
-    Future<ResendConfirmationCodeResponse> Function()? resendConfirmationCode,
-    Future<RespondToAuthChallengeResponse> Function(
-      RespondToAuthChallengeRequest,
-    )?
-    respondToAuthChallenge,
-    Future<RevokeTokenResponse> Function()? revokeToken,
-    Future<SignUpResponse> Function()? signUp,
-    Future<UpdateDeviceStatusResponse> Function()? updateDeviceStatus,
-    Future<UpdateUserAttributesResponse> Function()? updateUserAttributes,
-    Future<VerifySoftwareTokenResponse> Function()? verifySoftwareToken,
-    Future<VerifyUserAttributeResponse> Function()? verifyUserAttribute,
-    Future<SetUserMfaPreferenceResponse> Function()? setUserMfaPreference,
-    Future<GetTokensFromRefreshTokenResponse> Function()?
-    getTokensFromRefreshToken,
-  }) : _associateSoftwareToken = associateSoftwareToken,
-       _changePassword = changePassword,
-       _confirmDevice = confirmDevice,
-       _confirmForgotPassword = confirmForgotPassword,
-       _confirmSignUp = confirmSignUp,
-       _deleteUser = deleteUser,
-       _forgetDevice = forgetDevice,
-       _forgotPassword = forgotPassword,
-       _getDevice = getDevice,
-       _getUser = getUser,
-       _getUserAttributeVerificationCode = getUserAttributeVerificationCode,
-       _globalSignOut = globalSignOut,
-       _initiateAuth = initiateAuth,
-       _listDevices = listDevices,
-       _resendConfirmationCode = resendConfirmationCode,
-       _respondToAuthChallenge = respondToAuthChallenge,
-       _revokeToken = revokeToken,
-       _signUp = signUp,
-       _updateDeviceStatus = updateDeviceStatus,
-       _updateUserAttributes = updateUserAttributes,
-       _verifySoftwareToken = verifySoftwareToken,
-       _verifyUserAttribute = verifyUserAttribute,
-       _setUserMfaPreference = setUserMfaPreference,
-       _getTokensFromRefreshToken = getTokensFromRefreshToken;
+    this._associateSoftwareToken,
+    this._changePassword,
+    this._confirmDevice,
+    this._confirmForgotPassword,
+    this._confirmSignUp,
+    this._deleteUser,
+    this._forgetDevice,
+    this._forgotPassword,
+    this._getDevice,
+    this._getUser,
+    this._getUserAttributeVerificationCode,
+    this._globalSignOut,
+    this._initiateAuth,
+    this._listDevices,
+    this._resendConfirmationCode,
+    this._respondToAuthChallenge,
+    this._revokeToken,
+    this._signUp,
+    this._updateDeviceStatus,
+    this._updateUserAttributes,
+    this._verifySoftwareToken,
+    this._verifyUserAttribute,
+    this._setUserMfaPreference,
+    this._getTokensFromRefreshToken,
+    this._getTokensFromRefreshTokenWithRequest,
+  });
 
   final Future<AssociateSoftwareTokenResponse> Function()?
   _associateSoftwareToken;
@@ -113,6 +86,10 @@ class MockCognitoIdentityProviderClient
   final Future<SetUserMfaPreferenceResponse> Function()? _setUserMfaPreference;
   final Future<GetTokensFromRefreshTokenResponse> Function()?
   _getTokensFromRefreshToken;
+  final Future<GetTokensFromRefreshTokenResponse> Function(
+    GetTokensFromRefreshTokenRequest,
+  )?
+  _getTokensFromRefreshTokenWithRequest;
 
   @override
   SmithyOperation<AssociateSoftwareTokenResponse> associateSoftwareToken(
@@ -287,16 +264,15 @@ class MockCognitoIdentityProviderClient
     GetTokensFromRefreshTokenRequest input, {
     AWSHttpClient? client,
     AWSCredentialsProvider? credentialsProvider,
-  }) => _mockIfProvided(_getTokensFromRefreshToken);
+  }) => _mockIfProvided(
+    _getTokensFromRefreshTokenWithRequest != null
+        ? () => _getTokensFromRefreshTokenWithRequest(input)
+        : _getTokensFromRefreshToken,
+  );
 }
 
 class MockCognitoIdentityClient implements CognitoIdentityClient {
-  MockCognitoIdentityClient({
-    Future<GetCredentialsForIdentityResponse> Function()?
-    getCredentialsForIdentity,
-    Future<GetIdResponse> Function()? getId,
-  }) : _getCredentialsForIdentity = getCredentialsForIdentity,
-       _getId = getId;
+  MockCognitoIdentityClient({this._getCredentialsForIdentity, this._getId});
 
   final Future<GetCredentialsForIdentityResponse> Function()?
   _getCredentialsForIdentity;

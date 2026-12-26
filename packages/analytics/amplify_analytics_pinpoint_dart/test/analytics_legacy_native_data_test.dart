@@ -31,9 +31,8 @@ void main() {
     });
 
     test('First app load, no legacy data, writes proper values', () async {
-      when(
-        () => legacyDataProvider.getEndpointId(pinpointAppId),
-      ).thenAnswer((_) async => null);
+      when(() => legacyDataProvider.getEndpointId(pinpointAppId))
+          .thenAnswer((_) async => null);
 
       final endpointIdManager = EndpointInfoStoreManager(
         store: store,
@@ -55,9 +54,8 @@ void main() {
     });
 
     test('First app load, legacy data, writes proper values', () async {
-      when(
-        () => legacyDataProvider.getEndpointId(pinpointAppId),
-      ).thenAnswer((_) => Future.value(legacyEndpointId));
+      when(() => legacyDataProvider.getEndpointId(pinpointAppId))
+          .thenAnswer((_) => Future.value(legacyEndpointId));
 
       final endpointIdManager = EndpointInfoStoreManager(
         store: store,
@@ -78,15 +76,16 @@ void main() {
     });
 
     test('Second app load, legacy data is ignored', () async {
-      when(
-        () => legacyDataProvider.getEndpointId(pinpointAppId),
-      ).thenAnswer((_) => Future.value(legacyEndpointId));
+      when(() => legacyDataProvider.getEndpointId(pinpointAppId))
+          .thenAnswer((_) => Future.value(legacyEndpointId));
 
       final endpointId = uuid();
+      // ignore: unawaited_futures
       store.write(
         key: EndpointStoreKey.version.name,
         value: EndpointStoreVersion.v1.name,
       );
+      // ignore: unawaited_futures
       endpointStore.write(
         key: EndpointStoreKey.endpointId.name,
         value: endpointId,

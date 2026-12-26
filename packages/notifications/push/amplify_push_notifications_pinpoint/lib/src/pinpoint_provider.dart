@@ -19,9 +19,8 @@ import 'package:amplify_push_notifications_pinpoint/src/pinpoint_event_type_sour
 import 'package:amplify_secure_storage/amplify_secure_storage.dart';
 import 'package:flutter/widgets.dart';
 
-final AmplifyLogger _logger = AmplifyLogger.category(
-  Category.pushNotifications,
-).createChild('AmplifyPushNotification');
+final AmplifyLogger _logger = AmplifyLogger.category(Category.pushNotifications)
+    .createChild('AmplifyPushNotification');
 
 /// {@template amplify_push_notifications_pinpoint.pinpoint_provider}
 /// AWS Pinpoint provider that implements [ServiceProviderClient].
@@ -90,6 +89,17 @@ class PinpointProvider implements ServiceProviderClient {
         final region = config.awsRegion;
         final appId = config.amazonPinpointAppId;
 
+        if (region == null || appId == null) {
+          throw ConfigurationError(
+            'No Pinpoint configuration found for the Notifications category. '
+            'Notifications may be present without Pinpoint being configured, '
+            'for example when only Amazon Connect is provisioned.',
+            recoverySuggestion:
+                'Make sure Amazon Pinpoint is configured in the Notifications '
+                'category of your Amplify configuration.',
+          );
+        }
+
         final secureStorageFactory = AmplifySecureStorage.factoryFrom();
 
         final endpointStorage = secureStorageFactory(
@@ -141,8 +151,7 @@ class PinpointProvider implements ServiceProviderClient {
       if (!_isInitialized) {
         throw ConfigurationError(
           'Pinpoint Provider is not initialized.',
-          recoverySuggestion:
-              'Make sure Pinpoint service provider client is initialized before using this method.',
+          recoverySuggestion: 'Make sure Pinpoint service provider client is initialized before using this method.',
         );
       }
 

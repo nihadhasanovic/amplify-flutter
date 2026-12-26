@@ -5,6 +5,7 @@
 import 'package:amplify_analytics_pinpoint_dart/src/impl/analytics_client/analytics_client.dart';
 import 'package:amplify_analytics_pinpoint_dart/src/impl/analytics_client/endpoint_client/endpoint_client.dart';
 import 'package:amplify_analytics_pinpoint_dart/src/impl/analytics_client/event_client/event_client.dart';
+import 'package:amplify_core/src/config/amplify_outputs/notifications/amazon_connect_outputs.dart';
 import 'package:amplify_core/src/config/amplify_outputs/notifications/amazon_pinpoint_channel.dart';
 import 'package:amplify_core/src/config/amplify_outputs/notifications/notifications_outputs.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -71,6 +72,33 @@ void main() {
       );
     });
 
+    test('init fails when the notifications config has no Pinpoint fields', () {
+      const connectOnlyConfig = NotificationsOutputs(
+        amazonConnect: AmazonConnectOutputs(
+          awsRegion: 'us-east-1',
+          endpoint: 'https://abc123.execute-api.us-east-1.amazonaws.com',
+        ),
+      );
+      when(
+        () => mockAmplifyAuthProviderRepository.getAuthProvider(
+          APIAuthorizationType.iam.authProviderToken,
+        ),
+      ).thenReturn(awsIamAmplifyAuthProvider);
+      expect(
+        () async => PinpointProvider().init(
+          config: connectOnlyConfig,
+          authProviderRepo: mockAmplifyAuthProviderRepository,
+        ),
+        throwsA(
+          isA<ConfigurationError>().having(
+            (e) => e.message,
+            'config error',
+            contains('No Pinpoint configuration found'),
+          ),
+        ),
+      );
+    });
+
     test(
       'identifyUser fails when the Pinpoint Provider is not initialized',
       () async {
@@ -108,18 +136,16 @@ void main() {
 
         final mockEndpointClient = MockEndpointClient();
 
-        when(
-          () => mockAnalyticsClient.endpointClient,
-        ).thenReturn(mockEndpointClient);
+        when(() => mockAnalyticsClient.endpointClient)
+            .thenReturn(mockEndpointClient);
 
         await pinpointProvider.init(
           config: notificationsPinpointConfig,
           authProviderRepo: mockAmplifyAuthProviderRepository,
           analyticsClient: mockAnalyticsClient,
         );
-        when(
-          () => mockEndpointClient.setUser(any(), any()),
-        ).thenThrow(Exception());
+        when(() => mockEndpointClient.setUser(any(), any()))
+            .thenThrow(Exception());
         expect(
           pinpointProvider.identifyUser(
             userId: 'userId',
@@ -136,33 +162,25 @@ void main() {
       },
     );
 
-    test(
-      'constructEventInfo should return journey data when there is journey details in the payload',
-      () async {
-        final res = pinpointProvider.constructEventInfo(
-          notification: PushNotificationMessage.fromJson(androidJourneyMessage),
-        );
-        final properties = res.properties;
-        final source = res.source;
-        expect(properties.attributes.containsKey('journey_id'), isTrue);
-        expect(source, equals(PinpointEventTypeSource.journey.name));
-      },
-    );
+    test('constructEventInfo should return journey data when there is journey details in the payload', () async {
+      final res = pinpointProvider.constructEventInfo(
+        notification: PushNotificationMessage.fromJson(androidJourneyMessage),
+      );
+      final properties = res.properties;
+      final source = res.source;
+      expect(properties.attributes.containsKey('journey_id'), isTrue);
+      expect(source, equals(PinpointEventTypeSource.journey.name));
+    });
 
-    test(
-      'constructEventInfo should return campaign data when there is campaign details in the payload',
-      () async {
-        final res = pinpointProvider.constructEventInfo(
-          notification: PushNotificationMessage.fromJson(
-            androidCampaignMessage,
-          ),
-        );
-        final properties = res.properties;
-        final source = res.source;
-        expect(properties.attributes.containsKey('campaign_id'), isTrue);
-        expect(source, equals(PinpointEventTypeSource.campaign.name));
-      },
-    );
+    test('constructEventInfo should return campaign data when there is campaign details in the payload', () async {
+      final res = pinpointProvider.constructEventInfo(
+        notification: PushNotificationMessage.fromJson(androidCampaignMessage),
+      );
+      final properties = res.properties;
+      final source = res.source;
+      expect(properties.attributes.containsKey('campaign_id'), isTrue);
+      expect(source, equals(PinpointEventTypeSource.campaign.name));
+    });
   });
 
   group('Happy path test', () {
@@ -242,14 +260,12 @@ void main() {
       ).thenAnswer((realInvocation) async {});
 
       final mockEndpointClient = MockEndpointClient();
-      when(
-        () => mockEndpointClient.setUser(any(), any()),
-      ).thenAnswer((_) async => {});
+      when(() => mockEndpointClient.setUser(any(), any()))
+          .thenAnswer((_) async => {});
       when(mockEndpointClient.updateEndpoint).thenAnswer((_) async => {});
 
-      when(
-        () => mockAnalyticsClient.endpointClient,
-      ).thenReturn(mockEndpointClient);
+      when(() => mockAnalyticsClient.endpointClient)
+          .thenReturn(mockEndpointClient);
 
       await pinpointProvider.init(
         config: notificationsPinpointConfig,
@@ -282,14 +298,12 @@ void main() {
       ).thenAnswer((realInvocation) async {});
 
       final mockEndpointClient = MockEndpointClient();
-      when(
-        () => mockEndpointClient.setUser(any(), any()),
-      ).thenAnswer((_) async => {});
+      when(() => mockEndpointClient.setUser(any(), any()))
+          .thenAnswer((_) async => {});
       when(mockEndpointClient.updateEndpoint).thenAnswer((_) async => {});
 
-      when(
-        () => mockAnalyticsClient.endpointClient,
-      ).thenReturn(mockEndpointClient);
+      when(() => mockAnalyticsClient.endpointClient)
+          .thenReturn(mockEndpointClient);
 
       await expectLater(
         pinpointProvider.init(
@@ -322,13 +336,11 @@ void main() {
 
         final mockEndpointClient = MockEndpointClient();
 
-        when(
-          mockEndpointClient.updateEndpoint,
-        ).thenThrow(const NetworkException('message'));
+        when(mockEndpointClient.updateEndpoint)
+            .thenThrow(const NetworkException('message'));
 
-        when(
-          () => mockAnalyticsClient.endpointClient,
-        ).thenReturn(mockEndpointClient);
+        when(() => mockAnalyticsClient.endpointClient)
+            .thenReturn(mockEndpointClient);
 
         await expectLater(
           pinpointProvider.init(
@@ -362,13 +374,11 @@ void main() {
 
         final mockEndpointClient = MockEndpointClient();
 
-        when(
-          mockEndpointClient.updateEndpoint,
-        ).thenThrow(const UnknownException('message'));
+        when(mockEndpointClient.updateEndpoint)
+            .thenThrow(const UnknownException('message'));
 
-        when(
-          () => mockAnalyticsClient.endpointClient,
-        ).thenReturn(mockEndpointClient);
+        when(() => mockAnalyticsClient.endpointClient)
+            .thenReturn(mockEndpointClient);
 
         await expectLater(
           pinpointProvider.init(

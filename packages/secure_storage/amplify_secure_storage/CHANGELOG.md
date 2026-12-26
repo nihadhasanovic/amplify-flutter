@@ -1,3 +1,12 @@
+## 0.5.25
+
+- Minor bug fixes and improvements
+
+## 0.5.24
+
+### Fixes
+- fix(secure_storage): Prevent R8 missing-class errors from Tink in release builds ([#7499](https://github.com/aws-amplify/amplify-flutter/pull/7499))
+
 ## 0.5.23
 
 - Minor bug fixes and improvements

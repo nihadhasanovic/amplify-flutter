@@ -54,17 +54,15 @@ void main() {
       stateMachine = CognitoAuthStateMachine()
         ..addBuilder<HostedUiPlatform>(
           createHostedUiFactory(
-            signIn:
-                (
-                  HostedUiPlatform platform,
-                  CognitoSignInWithWebUIPluginOptions options,
-                  AuthProvider? provider,
-                ) async {},
-            signOut:
-                (
-                  HostedUiPlatform platform,
-                  CognitoSignInWithWebUIPluginOptions options,
-                ) async {},
+            signIn: (
+              HostedUiPlatform platform,
+              CognitoSignInWithWebUIPluginOptions options,
+              AuthProvider? provider,
+            ) async {},
+            signOut: (
+              HostedUiPlatform platform,
+              CognitoSignInWithWebUIPluginOptions options,
+            ) async {},
           ),
         );
 
@@ -320,6 +318,30 @@ void main() {
         expect(plugin.signOut(), completion(isA<CognitoCompleteSignOut>()));
       });
 
+      test('preserves ASF device ID on sign out', () async {
+        seedStorage(
+          secureStorage,
+          userPoolKeys: userPoolKeys,
+          identityPoolKeys: identityPoolKeys,
+        );
+        final asfDeviceIdKey = userPoolKeys[CognitoUserPoolKey.asfDeviceId];
+        secureStorage.write(key: asfDeviceIdKey, value: 'device-id');
+        await plugin.configure(
+          config: mockConfig,
+          authProviderRepo: testAuthRepo,
+        );
+        stateMachine.addInstance<CognitoIdentityProviderClient>(
+          MockCognitoIdentityProviderClient(
+            globalSignOut: () async => GlobalSignOutResponse(),
+            revokeToken: () async => RevokeTokenResponse(),
+          ),
+        );
+
+        await plugin.signOut();
+
+        expect(secureStorage.read(key: asfDeviceIdKey), 'device-id');
+      });
+
       group('hosted UI', () {
         test(
           'clears credential store when signed in & HTTP succeeds',
@@ -452,17 +474,15 @@ void main() {
           );
           stateMachine.addBuilder<HostedUiPlatform>(
             createHostedUiFactory(
-              signIn:
-                  (
-                    HostedUiPlatform platform,
-                    CognitoSignInWithWebUIPluginOptions options,
-                    AuthProvider? provider,
-                  ) async {},
-              signOut:
-                  (
-                    HostedUiPlatform platform,
-                    CognitoSignInWithWebUIPluginOptions options,
-                  ) async => throw _HostedUiException(),
+              signIn: (
+                HostedUiPlatform platform,
+                CognitoSignInWithWebUIPluginOptions options,
+                AuthProvider? provider,
+              ) async {},
+              signOut: (
+                HostedUiPlatform platform,
+                CognitoSignInWithWebUIPluginOptions options,
+              ) async => throw _HostedUiException(),
             ),
           );
           await plugin.configure(
@@ -505,17 +525,15 @@ void main() {
           );
           stateMachine.addBuilder<HostedUiPlatform>(
             createHostedUiFactory(
-              signIn:
-                  (
-                    HostedUiPlatform platform,
-                    CognitoSignInWithWebUIPluginOptions options,
-                    AuthProvider? provider,
-                  ) async {},
-              signOut:
-                  (
-                    HostedUiPlatform platform,
-                    CognitoSignInWithWebUIPluginOptions options,
-                  ) async => throw const UserCancelledException(''),
+              signIn: (
+                HostedUiPlatform platform,
+                CognitoSignInWithWebUIPluginOptions options,
+                AuthProvider? provider,
+              ) async {},
+              signOut: (
+                HostedUiPlatform platform,
+                CognitoSignInWithWebUIPluginOptions options,
+              ) async => throw const UserCancelledException(''),
             ),
           );
           await plugin.configure(
