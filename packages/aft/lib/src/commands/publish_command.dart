@@ -204,7 +204,7 @@ mixin PublishHelpers on AmplifyCommand {
     );
     final publishCmd = await Process.start(
       package.flavor.entrypoint,
-      ['pub', 'publish', if (dryRun) '--dry-run'],
+      ['pub', 'publish', if (dryRun) '--dry-run' else '--force'],
       workingDirectory: package.path,
       runInShell: true,
     );
@@ -217,7 +217,7 @@ mixin PublishHelpers on AmplifyCommand {
         ..captureStdout()
         ..captureStderr();
     }
-    publishCmd.stdin.writeln('y');
+    await publishCmd.stdin.close();
 
     final exitCode = await publishCmd.exitCode;
     if (exitCode != 0) {
@@ -614,9 +614,8 @@ class PublishCommand extends AmplifyCommand with GlobOptions, PublishHelpers {
     pubspecYaml
       ..writeln('environment:')
       ..writeln("  sdk: '$sdkConstraint'");
-    File(
-      p.join(pkgDir.path, 'pubspec.yaml'),
-    ).writeAsStringSync(pubspecYaml.toString());
+    File(p.join(pkgDir.path, 'pubspec.yaml'))
+        .writeAsStringSync(pubspecYaml.toString());
 
     // Overwrite README.md
     File(p.join(pkgDir.path, 'README.md')).writeAsStringSync(
